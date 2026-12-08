@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VolunteerConnect{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Volunteer<span>Connect</span></a>
+  <nav>
+    <a href="/">Shifts</a>
+    {% if user.is_authenticated %}
+      {% if user.profile.role == "ORGANIZER" or user.is_staff %}<a href="{% url 'organizer_dashboard' %}">Organizer</a>{% endif %}
+      <span class="user-tag">{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" class="inline-form">{% csrf_token %}<button class="nav-button">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>VolunteerConnect · Live Shift Planner <span>Starter project for learning Django</span></footer>
+</body>
+</html>

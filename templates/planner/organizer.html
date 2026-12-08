@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}VolunteerConnect Dashboard{% endblock %}
+
+{% block content %}
+
+<p class="eyebrow">MANAGE YOUR COMMUNITY EVENT</p>
+
+<h1>
+    {% if request.user.profile.role == "ZONE_LEAD" %}
+        Zone Lead Dashboard
+    {% else %}
+        Organizer Dashboard
+    {% endif %}
+</h1>
+
+<p class="muted">
+    Review shift capacity, confirmed volunteers and attendance.
+</p>
+
+{% if request.user.profile.role == "ZONE_LEAD" %}
+    <div class="section-heading">
+        <h2>Your assigned zone: Park Area</h2>
+    </div>
+{% endif %}
+
+<div class="section-heading">
+    <h2>Shift overview</h2>
+
+    {% if request.user.profile.role != "ZONE_LEAD" %}
+        <a class="secondary link-button" href="/admin/">
+            Manage data
+        </a>
+    {% endif %}
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Shift</th>
+                <th>Event</th>
+                <th>Zone</th>
+                <th>Time</th>
+                <th>Capacity</th>
+                <th>Attendance report</th>
+                <th>Volunteers</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for shift in shifts %}
+            <tr>
+                <td><b>{{ shift.title }}</b></td>
+
+                <td>{{ shift.event.name }}</td>
+
+                <td>
+                    {% if shift.zone %}
+                        {{ shift.zone.name }}
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ shift.start_time|date:"d M, g:i A" }}
+                    -
+                    {{ shift.end_time|date:"g:i A" }}
+                </td>
+
+                <td>
+                    {{ shift.registered_count }} / {{ shift.capacity }}
+                </td>
+
+                <td>
+                    <b>Registered:</b> {{ shift.registered_count }}<br>
+                    <b>Present:</b> {{ shift.present_count }}<br>
+                    <b>Pending:</b> {{ shift.pending_count }}
+                </td>
+
+                <td>
+                    {% for signup in shift.signups.all %}
+                        {% if signup.status == "CONFIRMED" %}
+                            <div class="volunteer-row">
+                                <span>{{ signup.volunteer.username }}</span>
+
+                                {% if signup.attendance.present %}
+                                    <span class="tag">Present</span>
+                                {% else %}
+                                    <form method="post"
+                                          action="{% url 'mark_attendance' signup.id %}">
+                                        {% csrf_token %}
+                                        <button class="tiny-button" type="submit">
+                                            Mark present
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% empty %}
+                        <span class="muted">No signups</span>
+                    {% endfor %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="7">No shifts have been created yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    setInterval(function () {
+        window.location.reload();
+    }, 10000);
+</script>
+
+{% endblock %}

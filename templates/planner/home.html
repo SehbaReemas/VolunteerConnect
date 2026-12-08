@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Available shifts · VolunteerConnect{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">COMMUNITY • TEAMWORK • IMPACT</p><h1>Find your next<br><span>volunteer shift.</span></h1>
+  <p class="hero-copy">Explore upcoming activities, reserve your place, and make a difference with your community.</p>
+  {% if not user.is_authenticated %}<a class="primary link-button" href="{% url 'login' %}">Log in to join a shift</a>{% endif %}</div>
+  <div class="hero-art"><div class="art-circle">VC</div><div class="art-note">Small actions.<br><b>Big impact.</b></div></div>
+</section>
+<div class="section-heading"><div><p class="eyebrow">UPCOMING OPPORTUNITIES</p><h2>Available shifts</h2></div><span class="count-pill">{{ shifts|length }} shifts</span></div>
+<div class="shift-grid">
+{% for shift in shifts %}
+  <article class="shift-card">
+    <div class="card-top"><span class="tag">{{ shift.event.name }}</span><span class="vacancy">{{ shift.vacancies }} spots left</span></div>
+    <h3>{{ shift.title }}</h3><p class="muted">{{ shift.description|default:"Join the volunteer team for this activity." }}</p>
+    <div class="detail"><span>📅 {{ shift.start_time|date:"D, d M Y" }}</span><span>🕘 {{ shift.start_time|date:"g:i A" }} – {{ shift.end_time|date:"g:i A" }}</span></div>
+    <div class="progress"><span style="width:{% widthratio shift.confirmed_count shift.capacity 100 %}%"></span></div>
+    <div class="card-bottom"><span>{{ shift.confirmed_count }} / {{ shift.capacity }} registered</span>
+    {% if user.is_authenticated %}
+      {% if shift.id in my_signups %}
+        <form method="post" action="{% url 'withdraw_from_shift' shift.id %}">{% csrf_token %}<button class="secondary">Withdraw</button></form>
+      {% elif shift.vacancies > 0 %}
+        <form method="post" action="{% url 'signup_for_shift' shift.id %}">{% csrf_token %}<button class="primary">Sign up</button></form>
+      {% else %}<button class="disabled" disabled>Full</button>{% endif %}
+    {% else %}<a class="secondary link-button" href="{% url 'login' %}">Sign in</a>{% endif %}
+    </div>
+  </article>
+{% empty %}
+  <div class="empty-state"><h3>No shifts yet</h3><p>Add an event and shifts through the Django admin after creating a superuser.</p></div>
+{% endfor %}
+</div>
+<script>
+    setInterval(function() {
+        window.location.reload();
+    }, 10000);
+</script>
+{% endblock %}
