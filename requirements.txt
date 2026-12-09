@@ -1,5 +1,5 @@
 Django>=5.1,<6.0
 gunicorn
-whitenoise
+whitenoise>=6.8,<7.0
 psycopg2-binary
 dj-database-url
